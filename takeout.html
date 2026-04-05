@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takeout Kitchen — সেরা খাবার, দ্রুত পৌঁছানো</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        inter: ['Inter', 'Noto Sans Bengali', 'sans-serif'],
+                        playfair: ['Playfair Display', 'serif'],
+                        bengali: ['Noto Sans Bengali', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef7ee', 100: '#fdedd3', 200: '#fad7a5', 300: '#f6ba6d',
+                            400: '#f19333', 500: '#ee7812', 600: '#df5f09', 700: '#b9460a',
+                            800: '#933810', 900: '#773110',
+                        },
+                        wa: { 500: '#25D366', 600: '#128C7E', 700: '#075E54' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Inter','Noto Sans Bengali',sans-serif;background:#050505;color:#fff;overflow-x:hidden}
+        ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0a0a0a}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+
+        @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+        @keyframes marquee{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+        @keyframes grain{0%,100%{transform:translate(0,0)}10%{transform:translate(-5%,-10%)}50%{transform:translate(-15%,5%)}90%{transform:translate(-10%,15%)}}
+        @keyframes pulse-glow{0%,100%{box-shadow:0 0 20px rgba(238,120,18,.2)}50%{box-shadow:0 0 40px rgba(238,120,18,.4)}}
+        @keyframes wa-pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 0 0 18px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+
+        .animate-fade-up{animation:fadeUp .8s ease-out forwards;opacity:0}
+        .animate-fade-in{animation:fadeIn 1s ease-out forwards;opacity:0}
+        .animate-float{animation:float 6s ease-in-out infinite}
+        .animate-marquee{animation:marquee 25s linear infinite}
+        .pulse-glow{animation:pulse-glow 3s ease-in-out infinite}
+        .delay-100{animation-delay:.1s}.delay-200{animation-delay:.2s}.delay-300{animation-delay:.3s}.delay-500{animation-delay:.5s}.delay-800{animation-delay:.8s}
+
+        .grain-overlay::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");animation:grain 8s steps(10) infinite;pointer-events:none;z-index:9999}
+
+        .hero-img{transition:transform .3s ease-out}
+        .menu-card{transition:all .5s cubic-bezier(.25,.1,.25,1)}.menu-card:hover{transform:translateY(-8px);border-color:rgba(238,120,18,.3);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 40px rgba(238,120,18,.05)}.menu-card:hover .menu-img{transform:scale(1.08)}
+        .gallery-item{transition:all .5s ease}.gallery-item:hover{transform:scale(1.03);z-index:10}.gallery-item:hover .gallery-overlay{opacity:1}
+        .glow-orange{position:absolute;width:300px;height:300px;background:radial-gradient(circle,rgba(238,120,18,.15) 0%,transparent 70%);border-radius:50%;filter:blur(60px);pointer-events:none}
+        .nav-link{position:relative}.nav-link::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:#ee7812;transition:width .3s ease}.nav-link:hover::after{width:100%}
+        .reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.25,.1,.25,1)}.reveal.visible{opacity:1;transform:translateY(0)}
+        .testimonial-card{transition:all .4s ease}.testimonial-card:hover{border-color:rgba(238,120,18,.2);background:rgba(23,23,23,.8)}
+        .btn-glow{position:relative;overflow:hidden}.btn-glow::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transition:left .5s ease}.btn-glow:hover::before{left:100%}
+        .mobile-menu{transform:translateX(100%);transition:transform .4s cubic-bezier(.25,.1,.25,1)}.mobile-menu.open{transform:translateX(0)}
+        .divider{height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,.08),transparent)}
+        .price-tag{background:linear-gradient(135deg,#ee7812,#df5f09)}
+
+        /* WhatsApp Float */
+        .wa-float{position:fixed;bottom:24px;left:24px;z-index:50;width:60px;height:60px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:wa-pulse 2s infinite;box-shadow:0 4px 20px rgba(37,211,102,.4);transition:transform .3s ease,box-shadow .3s ease}
+        .wa-float:hover{transform:scale(1.1);box-shadow:0 6px 30px rgba(37,211,102,.5)}
+        .wa-float svg{width:32px;height:32px;fill:white}
+        .wa-tooltip{position:absolute;left:72px;top:50%;transform:translateY(-50%);background:#1a1a1a;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:8px 14px;white-space:nowrap;font-size:13px;opacity:0;pointer-events:none;transition:all .3s ease;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+        .wa-tooltip::before{content:'';position:absolute;left:-6px;top:50%;transform:translateY(-50%) rotate(45deg);width:10px;height:10px;background:#1a1a1a;border-left:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)}
+        .wa-float:hover .wa-tooltip{opacity:1;pointer-events:auto}
+
+        /* Method tabs */
+        .method-btn{transition:all .3s ease;cursor:pointer}
+        .method-btn.active-wa{background:#25D366;color:#fff;border-color:#25D366}
+        .method-btn.active-email{background:#ee7812;color:#fff;border-color:#ee7812}
+        .method-btn.active-sms{background:#3b82f6;color:#fff;border-color:#3b82f6}
+
+        /* Toast */
+        .toast{transform:translateY(100px);opacity:0;transition:all .4s cubic-bezier(.25,.1,.25,1)}.toast.show{transform:translateY(0);opacity:1}
+    </style>
+</head>
+<body class="grain-overlay">
+
+    <!-- BG Glows -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="glow-orange" style="top:-100px;right:-100px;opacity:.3"></div>
+        <div class="glow-orange" style="bottom:20%;left:-150px;opacity:.15"></div>
+    </div>
+
+    <!-- WhatsApp Float -->
+    <a href="https://wa.me/8801721649905?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%20%E0%A6%86%E0%A6%B2%E0%A6%BE%E0%A6%87%E0%A6%95%E0%A7%81%E0%A6%AE%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BE%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="wa-float" aria-label="WhatsApp">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        <div class="wa-tooltip font-bengali"><span class="text-wa-500 font-semibold">WhatsApp</span> এ মেসেজ করুন</div>
+    </a>
+
+    <!-- Nav -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#050505]/80 backdrop-blur-xl border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center shadow-lg shadow-brand-500/20 pulse-glow"><i data-lucide="utensils-crossed" class="w-5 h-5 text-white"></i></div>
+                <div class="flex flex-col"><span class="font-playfair text-base font-semibold tracking-tight leading-tight">Takeout Kitchen</span><span class="text-[9px] text-neutral-500 tracking-wider uppercase">স্বাদের নিশ্চয়তা</span></div>
+            </a>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#about" class="nav-link text-sm text-neutral-400 hover:text-white transition-colors">আমাদের সম্পর্কে</a>
+                <a href="#menu" class="nav-link text-sm text-neutral-400 hover:text-white transition-colors">মেনু</a>
+                <a href="#gallery" class="nav-link text-sm text-neutral-400 hover:text-white transition-colors">গ্যালারি</a>
+                <a href="#reviews" class="nav-link text-sm text-neutral-400 hover:text-white transition-colors">রিভিউ</a>
+                <a href="#contact" class="nav-link text-sm text-neutral-400 hover:text-white transition-colors">যোগাযোগ</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <a href="https://wa.me/8801721649905?text=%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="hidden sm:inline-flex h-10 px-5 bg-wa-500 hover:bg-wa-600 text-white text-sm font-medium rounded-full items-center gap-2 transition-colors shadow-lg shadow-wa-500/20">
+                    <svg class="w-4 h-4" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    WhatsApp
+                </a>
+                <button id="menuToggle" class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/5 transition-colors"><i data-lucide="menu" class="w-5 h-5"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 bottom-0 w-72 z-[60] bg-[#0a0a0a]/95 backdrop-blur-xl border-l border-white/5 p-6 pt-20">
+        <button id="menuClose" class="absolute top-5 right-5 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/5 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <div class="flex flex-col gap-6">
+            <a href="#about" class="mobile-link text-lg text-neutral-300 hover:text-white transition-colors font-bengali">আমাদের সম্পর্কে</a>
+            <a href="#menu" class="mobile-link text-lg text-neutral-300 hover:text-white transition-colors font-bengali">মেনু</a>
+            <a href="#gallery" class="mobile-link text-lg text-neutral-300 hover:text-white transition-colors font-bengali">গ্যালারি</a>
+            <a href="#reviews" class="mobile-link text-lg text-neutral-300 hover:text-white transition-colors font-bengali">রিভিউ</a>
+            <a href="#contact" class="mobile-link text-lg text-neutral-300 hover:text-white transition-colors font-bengali">যোগাযোগ</a>
+            <div class="divider my-2"></div>
+            <a href="https://wa.me/8801721649905?text=%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="h-12 bg-wa-500 hover:bg-wa-600 text-white font-medium rounded-full flex items-center justify-center gap-2 transition-colors font-bengali">
+                <svg class="w-5 h-5" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp অর্ডার
+            </a>
+        </div>
+    </div>
+    <div id="menuOverlay" class="fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+    <!-- Hero -->
+    <section class="relative min-h-screen flex items-center pt-16 overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1920&h=1080&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-25 hero-img">
+            <div class="absolute inset-0 bg-gradient-to-r from-[#050505] via-[#050505]/80 to-transparent"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-transparent to-[#050505]/50"></div>
+        </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-32 w-full">
+            <div class="max-w-3xl">
+                <div class="animate-fade-up inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand-500/20 bg-brand-500/5 mb-8">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs font-medium text-brand-400 tracking-wide uppercase font-bengali">এখন খোলা আছে · অর্ডার নিচ্ছি</span>
+                </div>
+                <h1 class="animate-fade-up delay-100 font-playfair text-5xl md:text-7xl lg:text-8xl font-bold leading-[0.95] tracking-tight mb-8">
+                    স্বাদের<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-300 via-brand-400 to-brand-600">গ্যারান্টি</span><br><span class="text-neutral-500">টেকআউট কিচেন</span>
+                </h1>
+                <p class="animate-fade-up delay-200 text-lg md:text-xl text-neutral-400 font-light leading-relaxed max-w-xl mb-10 font-bengali">তাজা উপকরণ, ঐতিহ্যবাহী রেসিপি আর দ্রুত সার্ভিস — আপনার পছন্দের খাবার এখন আপনার দোরগোড়ায়।</p>
+                <div class="animate-fade-up delay-300 flex flex-wrap gap-4">
+                    <a href="#menu" class="btn-glow h-13 px-8 bg-white hover:bg-neutral-200 text-black font-medium rounded-full flex items-center gap-2 transition-colors text-sm font-bengali">মেনু দেখুন <i data-lucide="arrow-down-right" class="w-4 h-4"></i></a>
+                    <a href="https://wa.me/8801721649905?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%2C%20%E0%A6%AE%E0%A7%87%E0%A6%A8%E0%A7%81%20%E0%A6%A6%E0%A7%87%E0%A6%96%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="h-13 px-8 bg-wa-500 hover:bg-wa-600 text-white font-medium rounded-full flex items-center gap-2 transition-colors text-sm shadow-lg shadow-wa-500/20 font-bengali">
+                        <svg class="w-4 h-4" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                        WhatsApp অর্ডার
+                    </a>
+                </div>
+                <div class="animate-fade-up delay-500 flex gap-10 mt-16 pt-8 border-t border-white/5">
+                    <div><div class="text-3xl font-semibold tracking-tight font-bengali">৫০০০<span class="text-brand-400">+</span></div><div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider font-bengali">সন্তুষ্ট গ্রাহক</div></div>
+                    <div><div class="text-3xl font-semibold tracking-tight font-bengali">৬০<span class="text-brand-400">+</span></div><div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider font-bengali">আইটেম মেনু</div></div>
+                    <div><div class="text-3xl font-semibold tracking-tight">4.6</div><div class="text-xs text-neutral-500 mt-1 uppercase tracking-wider flex items-center gap-1 font-bengali"><i data-lucide="star" class="w-3 h-3 text-brand-400 fill-brand-400"></i> রেটিং</div></div>
+                </div>
+            </div>
+        </div>
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 animate-fade-in delay-800"><div class="w-6 h-10 rounded-full border border-white/20 flex items-start justify-center p-2"><div class="w-1 h-2 rounded-full bg-white/40 animate-bounce"></div></div></div>
+    </section>
+
+    <!-- Marquee -->
+    <div class="relative py-5 border-y border-white/5 bg-[#030303] overflow-hidden">
+        <div class="animate-marquee flex items-center gap-12 whitespace-nowrap">
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="flame" class="w-4 h-4 text-brand-500/50"></i>বিরিয়ানি</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="beef" class="w-4 h-4 text-brand-500/50"></i>কাবাব</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="drumstick" class="w-4 h-4 text-brand-500/50"></i>চিকেন ফ্রাই</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="pizza" class="w-4 h-4 text-brand-500/50"></i>বার্গার</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="cup-soda" class="w-4 h-4 text-brand-500/50"></i>ড্রিংকস</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="flame" class="w-4 h-4 text-brand-500/50"></i>বিরিয়ানি</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="beef" class="w-4 h-4 text-brand-500/50"></i>কাবাব</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="drumstick" class="w-4 h-4 text-brand-500/50"></i>চিকেন ফ্রাই</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="pizza" class="w-4 h-4 text-brand-500/50"></i>বার্গার</span>
+            <span class="text-sm text-neutral-600 uppercase tracking-[.2em] flex items-center gap-3 font-bengali"><i data-lucide="cup-soda" class="w-4 h-4 text-brand-500/50"></i>ড্রিংকস</span>
+        </div>
+    </div>
+
+    <!-- About -->
+    <section id="about" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="reveal relative">
+                    <div class="relative rounded-3xl overflow-hidden aspect-[4/5]">
+                        <img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=1000&fit=crop&q=80" alt="" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                    </div>
+                    <div class="absolute -bottom-6 -right-6 md:right-[-30px] bg-neutral-900/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 animate-float shadow-2xl">
+                        <div class="flex items-center gap-3"><div class="w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center"><i data-lucide="shield-check" class="w-6 h-6 text-brand-400"></i></div><div><div class="text-sm font-semibold font-bengali">হালাল ফুড</div><div class="text-xs text-neutral-500 font-bengali">১০০% গ্যারান্টি</div></div></div>
+                    </div>
+                </div>
+                <div class="reveal delay-200">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-6"><span class="text-[10px] font-bold text-brand-400 tracking-wider uppercase font-bengali">আমাদের কথা</span></div>
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight font-bengali">সেরা উপকরণে<br><span class="text-neutral-500">সেরা রান্না</span></h2>
+                    <p class="text-neutral-400 font-light leading-relaxed mb-6 font-bengali">টেকআউট কিচেন শুধু একটি খাবারের দোকান না — এটি একটি স্বাদের অভিজ্ঞতা। আমরা প্রতিদিন তাজা উপকরণ দিয়ে, অভিজ্ঞ রাঁধুনির হাতে আপনার জন্য খাবার তৈরি করি।</p>
+                    <p class="text-neutral-400 font-light leading-relaxed mb-8 font-bengali">ময়মনসিংহের মানুষের স্বাদের কথা মাথায় রেখে আমরা প্রতিটি খাবারে ঐতিহ্যবাহী স্বাদ বজায় রাখার চেষ্টা করি।</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-neutral-900/30 border border-white/5"><div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="leaf" class="w-4 h-4 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">তাজা উপকরণ</div><div class="text-xs text-neutral-500 font-bengali">প্রতিদিন নতুন</div></div></div>
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-neutral-900/30 border border-white/5"><div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="chef-hat" class="w-4 h-4 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">অভিজ্ঞ রাঁধুনি</div><div class="text-xs text-neutral-500 font-bengali">১০+ বছর</div></div></div>
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-neutral-900/30 border border-white/5"><div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="truck" class="w-4 h-4 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">দ্রুত সার্ভিস</div><div class="text-xs text-neutral-500 font-bengali">১৫ মিনিটে রেডি</div></div></div>
+                        <div class="flex items-start gap-3 p-4 rounded-xl bg-neutral-900/30 border border-white/5"><div class="w-8 h-8 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="heart" class="w-4 h-4 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">পরিচ্ছন্নতা</div><div class="text-xs text-neutral-500 font-bengali">হাইজেন গ্যারান্টি</div></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- Menu -->
+    <section id="menu" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal">
+                <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-6"><span class="text-[10px] font-bold text-brand-400 tracking-wider uppercase font-bengali">আমাদের মেনু</span></div>
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-4 font-bengali">জনপ্রিয় <span class="text-neutral-500">খাবারসমূহ</span></h2>
+            </div>
+            <div class="flex justify-center gap-2 mb-12 reveal delay-100 flex-wrap">
+                <button class="menu-filter active px-5 py-2 text-sm font-medium rounded-full border transition-all font-bengali" data-filter="all">সব</button>
+                <button class="menu-filter px-5 py-2 text-sm font-medium rounded-full border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all font-bengali" data-filter="rice">ভাত/বিরিয়ানি</button>
+                <button class="menu-filter px-5 py-2 text-sm font-medium rounded-full border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all font-bengali" data-filter="fast">ফাস্ট ফুড</button>
+                <button class="menu-filter px-5 py-2 text-sm font-medium rounded-full border border-white/10 text-neutral-400 hover:text-white hover:border-white/20 transition-all font-bengali" data-filter="drinks">ড্রিংকস</button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6" id="menuGrid">
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="rice"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-brand-500/20 backdrop-blur-sm text-xs font-medium text-brand-400 border border-brand-500/20 font-bengali">⭐ বেস্ট সেলার</div><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳১২০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">কাচ্চি বিরিয়ানি</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">ঐতিহ্যবাহী কাচ্চি বিরিয়ানি — মাটনের সাথে সঠিক মসলায় রান্না।</p></div></div>
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="rice"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳৯০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">চিকেন বিরিয়ানি</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">নরম চিকেন, সুগন্ধি চাল আর সঠিক মসলা।</p></div></div>
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="fast"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/60 backdrop-blur-sm text-xs font-medium border border-white/10 font-bengali">🔥 হট</div><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳৭০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">ক্রিস্পি চিকেন ফ্রাই</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">বাইরে কুড়কুড়ে, ভেতরে নরম আর রসালো।</p></div></div>
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="fast"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳৮০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">চিকেন বার্গার</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">জুসি চিকেন প্যাটি, তাজা সালাদ, চিজ আর সস।</p></div></div>
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="fast"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳১০০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">শিক কাবাব</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">মসলায় ম্যারিনেট করা মাংসের শিক — স্বাস্থ্যকর।</p></div></div>
+                <div class="menu-card rounded-2xl border border-white/5 bg-neutral-900/30 overflow-hidden" data-category="drinks"><div class="relative h-52 overflow-hidden"><img src="https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=600&h=400&fit=crop&q=80" alt="" class="menu-img w-full h-full object-cover transition-transform duration-700"><div class="absolute bottom-3 left-3 price-tag px-3 py-1 rounded-full text-xs font-bold text-white">৳৩০</div></div><div class="p-5"><h3 class="font-medium text-lg mb-2 font-bengali">কোল্ড ড্রিংকস</h3><p class="text-sm text-neutral-500 font-light leading-relaxed font-bengali">কোকা-কোলা, পেপসি, স্প্রাইট — ঠান্ডা সার্ভ।</p></div></div>
+            </div>
+        </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- Gallery -->
+    <section id="gallery" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal"><div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-6"><span class="text-[10px] font-bold text-brand-400 tracking-wider uppercase font-bengali">গ্যালারি</span></div><h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-4 font-bengali">আমাদের <span class="text-neutral-500">খাবার</span></h2></div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 reveal delay-100">
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-[3/4] cursor-pointer"><img src="https://images.unsplash.com/photo-1633945274405-b6c8069047b0?w=500&h=667&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">বিরিয়ানি প্লেট</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-square cursor-pointer"><img src="https://images.unsplash.com/photo-1610057099443-fde6c99db9e1?w=500&h=500&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">কাবাব প্লেট</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-square cursor-pointer"><img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=500&h=500&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">চিকেন ফ্রাই</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-[3/4] cursor-pointer"><img src="https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=500&h=667&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">চিকেন বার্গার</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-square cursor-pointer md:col-span-2"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1000&h=500&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">ফুড স্প্রেড</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-square cursor-pointer"><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&h=500&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">রান্নাঘর</span></div></div>
+                <div class="gallery-item relative rounded-2xl overflow-hidden aspect-square cursor-pointer"><img src="https://images.unsplash.com/photo-1551024709-8f23befc6f87?w=500&h=500&fit=crop&q=80" alt="" class="w-full h-full object-cover"><div class="gallery-overlay absolute inset-0 bg-black/50 opacity-0 transition-opacity duration-300 flex items-end p-4"><span class="text-sm font-medium font-bengali">ড্রিংকস</span></div></div>
+            </div>
+        </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- Reviews -->
+    <section id="reviews" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16 reveal"><div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-6"><span class="text-[10px] font-bold text-brand-400 tracking-wider uppercase font-bengali">রিভিউ</span></div><h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-4 font-bengali">গ্রাহকদের <span class="text-neutral-500">মতামত</span></h2></div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="testimonial-card reveal rounded-2xl border border-white/5 bg-neutral-900/30 p-6"><div class="flex items-center gap-1 mb-4"><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i></div><p class="text-neutral-300 font-light leading-relaxed mb-6 font-bengali">"কাচ্চি বিরিয়ানি অসাধারণ! মসলার ব্যালেন্স পারফেক্ট।"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center text-sm font-semibold">র</div><div><div class="text-sm font-medium font-bengali">রাকিব হাসান</div><div class="text-xs text-neutral-500 font-bengali">রেগুলার গ্রাহক</div></div></div></div>
+                <div class="testimonial-card reveal delay-200 rounded-2xl border border-white/5 bg-neutral-900/30 p-6"><div class="flex items-center gap-1 mb-4"><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i></div><p class="text-neutral-300 font-light leading-relaxed mb-6 font-bengali">"চিকেন ফ্রাই আর বার্গার দুটোই চমৎকার। কোয়ালিটি অনেক ভালো।"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-sm font-semibold">ফ</div><div><div class="text-sm font-medium font-bengali">ফাতেমা আক্তার</div><div class="text-xs text-neutral-500 font-bengali">Google রিভিউ</div></div></div></div>
+                <div class="testimonial-card reveal delay-400 rounded-2xl border border-white/5 bg-neutral-900/30 p-6"><div class="flex items-center gap-1 mb-4"><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-brand-400 fill-brand-400"></i><i data-lucide="star" class="w-4 h-4 text-neutral-600"></i></div><p class="text-neutral-300 font-light leading-relaxed mb-6 font-bengali">"শিক কাবাব খুবই ভালো। পরিমাণও ঠিকমতো। রিকমেন্ড করি!"</p><div class="flex items-center gap-3"><div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-sm font-semibold">ত</div><div><div class="text-sm font-medium font-bengali">তানভীর ইসলাম</div><div class="text-xs text-neutral-500 font-bengali">নতুন গ্রাহক</div></div></div></div>
+            </div>
+        </div>
+    </section>
+    <div class="divider"></div>
+
+    <!-- ==================== CONTACT SECTION ==================== -->
+    <section id="contact" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="grid md:grid-cols-2 gap-16">
+                <!-- Left info -->
+                <div class="reveal">
+                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/20 bg-brand-500/5 mb-6"><span class="text-[10px] font-bold text-brand-400 tracking-wider uppercase font-bengali">যোগাযোগ</span></div>
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-6 leading-tight font-bengali">আসুন<br><span class="text-neutral-500">খেতে যান</span></h2>
+                    <p class="text-neutral-400 font-light leading-relaxed mb-4 max-w-md font-bengali">ফর্মে মেসেজ লিখুন — আপনার পছন্দমতো মাধ্যম বেছে নিন। যেকোনো মাধ্যমেই আমার কাছে সরাসরি পৌঁছাবে।</p>
+
+                    <!-- 3 methods info -->
+                    <div class="space-y-4 mb-10">
+                        <div class="flex items-center gap-4 p-4 rounded-xl bg-wa-500/5 border border-wa-500/15">
+                            <div class="w-10 h-10 rounded-full bg-wa-500/15 flex items-center justify-center flex-shrink-0"><svg class="w-5 h-5 text-wa-500" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></div>
+                            <div><div class="text-sm font-medium font-bengali">WhatsApp — সবচেয়ে দ্রুত ⚡</div><div class="text-xs text-neutral-500 font-bengali">সরাসরি চ্যাটে মেসেজ পাবেন</div></div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 rounded-xl bg-brand-500/5 border border-brand-500/15">
+                            <div class="w-10 h-10 rounded-full bg-brand-500/15 flex items-center justify-center flex-shrink-0"><i data-lucide="mail" class="w-5 h-5 text-brand-400"></i></div>
+                            <div><div class="text-sm font-medium font-bengali">ইমেইল — বিস্তারিত মেসেজ</div><div class="text-xs text-neutral-500">arjonghosh2005@gmail.com</div></div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 rounded-xl bg-blue-500/5 border border-blue-500/15">
+                            <div class="w-10 h-10 rounded-full bg-blue-500/15 flex items-center justify-center flex-shrink-0"><i data-lucide="message-square" class="w-5 h-5 text-blue-400"></i></div>
+                            <div><div class="text-sm font-medium font-bengali">SMS — সরাসরি ফোনে</div><div class="text-xs text-neutral-500 font-bengali">আপনার নম্বরে SMS আসবে</div></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="flex items-start gap-4"><div class="w-11 h-11 rounded-xl bg-neutral-900 border border-white/5 flex items-center justify-center flex-shrink-0"><i data-lucide="map-pin" class="w-5 h-5 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">ঠিকানা</div><div class="text-sm text-neutral-400 font-light font-bengali">টেকআউট কিচেন, ময়মনসিংহ সদর</div></div></div>
+                        <div class="flex items-start gap-4"><div class="w-11 h-11 rounded-xl bg-neutral-900 border border-white/5 flex items-center justify-center flex-shrink-0"><i data-lucide="clock" class="w-5 h-5 text-brand-400"></i></div><div><div class="text-sm font-medium mb-1 font-bengali">সময়সূচি</div><div class="text-sm text-neutral-400 font-light font-bengali">সকাল ১০:০০ – রাত ১১:০০ · <span class="text-red-400 text-xs">শুক্রবার বন্ধ</span></div></div></div>
+                    </div>
+                    <div class="flex flex-wrap gap-3 mt-8">
+                        <a href="https://wa.me/8801721649905?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%2C%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="h-11 px-6 bg-wa-500 hover:bg-wa-600 text-white text-sm font-medium rounded-full flex items-center gap-2 transition-colors shadow-lg shadow-wa-500/20 font-bengali">
+                            <svg class="w-4 h-4" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            WhatsApp অর্ডার
+                        </a>
+                        <a href="https://www.google.com/maps/place/Takeout+Kitchen/@24.4346111,90.7789225,550m/" target="_blank" class="h-11 px-6 border border-white/10 hover:border-white/20 hover:bg-white/5 text-white text-sm font-medium rounded-full flex items-center gap-2 transition-all font-bengali"><i data-lucide="navigation" class="w-4 h-4"></i>ডাইরেকশন</a>
+                    </div>
+                </div>
+
+                <!-- Right: Form + Map -->
+                <div class="reveal delay-200 space-y-6">
+                    <div class="rounded-2xl overflow-hidden border border-white/5 h-64 bg-neutral-900">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3652.5!2d90.7789225!3d24.4346111!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x375693beec1f521d%3A0x9f8f7056d7e38c33!2sTakeout%20Kitchen!5e0!3m2!1sen!2sbd!4v1700000000000" width="100%" height="100%" style="border:0;filter:invert(.9) hue-rotate(180deg) saturate(.3) brightness(.6);" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+
+                    <!-- UNIFIED FORM with 3 method tabs -->
+                    <div class="rounded-2xl border border-white/5 bg-neutral-900/30 p-6 space-y-4">
+                        <h3 class="font-medium font-bengali flex items-center gap-2"><i data-lucide="send" class="w-4 h-4 text-brand-400"></i>মেসেজ পাঠান</h3>
+
+                        <!-- Method Selector Tabs -->
+                        <div class="flex gap-2">
+                            <button type="button" class="method-btn active-wa flex-1 h-10 rounded-xl border border-wa-500/30 text-xs font-medium flex items-center justify-center gap-1.5 font-bengali" data-method="whatsapp">
+                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                                WhatsApp
+                            </button>
+                            <button type="button" class="method-btn flex-1 h-10 rounded-xl border border-white/10 text-neutral-400 text-xs font-medium flex items-center justify-center gap-1.5 font-bengali" data-method="email">
+                                <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+                                ইমেইল
+                            </button>
+                            <button type="button" class="method-btn flex-1 h-10 rounded-xl border border-white/10 text-neutral-400 text-xs font-medium flex items-center justify-center gap-1.5 font-bengali" data-method="sms">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+                                SMS
+                            </button>
+                        </div>
+
+                        <!-- Form Fields -->
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <input type="text" id="cName" placeholder="আপনার নাম" required class="w-full h-11 px-4 rounded-xl bg-neutral-800/50 border border-white/5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-brand-500/40 transition-colors font-bengali">
+                            <input type="tel" id="cPhone" placeholder="ফোন নম্বর" required class="w-full h-11 px-4 rounded-xl bg-neutral-800/50 border border-white/5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-brand-500/40 transition-colors font-bengali">
+                        </div>
+                        <input type="email" id="cEmail" placeholder="ইমেইল (ঐচ্ছিক — ইমেইল মাধ্যমে পাঠালে দরকার)" class="w-full h-11 px-4 rounded-xl bg-neutral-800/50 border border-white/5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-brand-500/40 transition-colors font-bengali">
+                        <textarea id="cMessage" placeholder="আপনার মেসেজ বা অর্ডার বিবরণ..." rows="3" required class="w-full px-4 py-3 rounded-xl bg-neutral-800/50 border border-white/5 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-brand-500/40 transition-colors resize-none font-bengali"></textarea>
+
+                        <!-- Dynamic Send Button -->
+                        <button type="button" id="sendBtn" class="btn-glow w-full h-11 bg-wa-500 hover:bg-wa-600 text-white text-sm font-medium rounded-xl transition-colors shadow-lg shadow-wa-500/20 flex items-center justify-center gap-2 font-bengali">
+                            <svg id="sendIcon" class="w-4 h-4" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                            <span id="sendText">WhatsApp এ পাঠান</span>
+                        </button>
+                        <p class="text-[11px] text-neutral-600 text-center font-bengali" id="methodHint">💬 WhatsApp ওপেন হবে মেসেজ সহ — শুধু সেন্ড করুন</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="relative py-24 overflow-hidden">
+        <div class="absolute inset-0"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1920&h=600&fit=crop&q=80" alt="" class="w-full h-full object-cover opacity-15"><div class="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-[#050505]"></div></div>
+        <div class="relative z-10 max-w-3xl mx-auto px-6 text-center reveal">
+            <h2 class="font-playfair text-4xl md:text-5xl font-bold tracking-tight mb-6 font-bengali">আজই অর্ডার করুন<br><span class="text-neutral-500">ক্ষুধা মেটান</span></h2>
+            <p class="text-neutral-400 font-light mb-10 max-w-md mx-auto font-bengali">WhatsApp এ মেসেজ করুন — সবচেয়ে দ্রুত উপায়!</p>
+            <div class="flex flex-wrap gap-4 justify-center">
+                <a href="https://wa.me/8801721649905?text=%E0%A6%86%E0%A6%B8%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A6%BE%E0%A6%AE%E0%A7%81%2C%20%E0%A6%86%E0%A6%AE%E0%A6%BF%20%E0%A6%8F%E0%A6%95%E0%A6%9F%E0%A6%BE%20%E0%A6%85%E0%A6%B0%E0%A7%8D%E0%A6%A1%E0%A6%BE%E0%A6%B0%20%E0%A6%95%E0%A6%B0%E0%A6%A4%E0%A7%87%20%E0%A6%9A%E0%A6%BE%E0%A6%87" target="_blank" class="btn-glow h-13 px-8 bg-wa-500 hover:bg-wa-600 text-white font-medium rounded-full flex items-center gap-2 transition-colors text-sm shadow-lg shadow-wa-500/20 font-bengali">
+                    <svg class="w-5 h-5" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                    WhatsApp এ অর্ডার
+                </a>
+                <a href="https://www.google.com/maps/place/Takeout+Kitchen/@24.4346111,90.7789225,550m/" target="_blank" class="h-13 px-8 border border-white/10 hover:border-white/20 hover:bg-white/5 text-white font-medium rounded-full flex items-center gap-2 transition-all text-sm font-bengali"><i data-lucide="navigation" class="w-4 h-4"></i>ডাইরেকশন</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-[#030303]">
+        <div class="max-w-7xl mx-auto px-6 py-16">
+            <div class="grid md:grid-cols-3 gap-12">
+                <div>
+                    <a href="#" class="flex items-center gap-3 mb-4"><div class="w-9 h-9 rounded-lg bg-gradient-to-br from-brand-400 to-brand-600 flex items-center justify-center shadow-lg shadow-brand-500/20"><i data-lucide="utensils-crossed" class="w-5 h-5 text-white"></i></div><div class="flex flex-col"><span class="font-playfair text-lg font-semibold tracking-tight leading-tight">Takeout Kitchen</span><span class="text-[9px] text-neutral-500 tracking-wider uppercase">স্বাদের নিশ্চয়তা</span></div></a>
+                    <p class="text-sm text-neutral-500 font-light leading-relaxed max-w-sm mb-6 font-bengali">ময়মনসিংহের সেরা টেকআউট কিচেন — তাজা উপকরণে, ঐতিহ্যবাহী রেসিপিতে, দ্রুত সার্ভিসে।</p>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold mb-4 uppercase tracking-wider text-neutral-300 font-bengali">দ্রুত লিংক</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#about" class="text-sm text-neutral-500 hover:text-white transition-colors font-bengali">আমাদের সম্পর্কে</a></li>
+                        <li><a href="#menu" class="text-sm text-neutral-500 hover:text-white transition-colors font-bengali">মেনু</a></li>
+                        <li><a href="#gallery" class="text-sm text-neutral-500 hover:text-white transition-colors font-bengali">গ্যালারি</a></li>
+                        <li><a href="#reviews" class="text-sm text-neutral-500 hover:text-white transition-colors font-bengali">রিভিউ</a></li>
+                        <li><a href="#contact" class="text-sm text-neutral-500 hover:text-white transition-colors font-bengali">যোগাযোগ</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-sm font-semibold mb-4 uppercase tracking-wider text-neutral-300 font-bengali">সময়সূচি</h4>
+                    <ul class="space-y-3"><li class="text-sm text-neutral-500 font-bengali">শনি – বৃহঃ</li><li class="text-sm text-neutral-300 font-light font-bengali">সকাল ১০:০০ – রাত ১১:০০</li><li class="text-sm text-neutral-500 font-bengali mt-3">শুক্রবার</li><li class="text-sm text-red-400 font-light font-bengali">বন্ধ</li></ul>
+                    <div class="mt-4 flex items-center gap-2"><span class="w-2 h-2 rounded-full animate-pulse" id="statusDot"></span><span class="text-xs font-medium font-bengali" id="openStatus">চেক করা হচ্ছে...</span></div>
+                </div>
+            </div>
+            <div class="divider my-10"></div>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p class="text-xs text-neutral-600 font-bengali">© ২০২৫ Takeout Kitchen. সর্বস্বত্ব সংরক্ষিত।</p>
+                <p class="text-xs text-neutral-600 font-bengali">স্বাদে তৈরি <span class="text-brand-400">♥</span> ময়মনসিংহ</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast fixed bottom-6 right-6 z-[70] bg-neutral-900 border border-white/10 rounded-xl p-4 flex items-center gap-3 shadow-2xl max-w-sm">
+        <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center flex-shrink-0"><i data-lucide="check" class="w-5 h-5 text-emerald-400"></i></div>
+        <div><div class="text-sm font-medium font-bengali" id="toastTitle">সফল!</div><div class="text-xs text-neutral-400 font-bengali" id="toastMsg">মেসেজ পাঠানো হয়েছে।</div></div>
+        <button onclick="document.getElementById('toast').classList.remove('show')" class="ml-2 text-neutral-500 hover:text-white transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const PHONE = '8801721649905';
+        const EMAIL = 'arjonghosh2005@gmail.com';
+        let currentMethod = 'whatsapp';
+
+        // Mobile Menu
+        const mT=document.getElementById('menuToggle'),mC=document.getElementById('menuClose'),mM=document.getElementById('mobileMenu'),mO=document.getElementById('menuOverlay');
+        function openM(){mM.classList.add('open');mO.style.opacity='1';mO.style.pointerEvents='auto';document.body.style.overflow='hidden'}
+        function closeM(){mM.classList.remove('open');mO.style.opacity='0';mO.style.pointerEvents='none';document.body.style.overflow=''}
+        mT.onclick=openM;mC.onclick=closeM;mO.onclick=closeM;
+        document.querySelectorAll('.mobile-link').forEach(l=>l.onclick=closeM);
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a=>{a.onclick=function(e){const h=this.getAttribute('href');if(h==='#')return;e.preventDefault();const t=document.querySelector(h);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})}});
+
+        // Scroll reveal
+        const rO=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){let d=0;['delay-100','delay-200','delay-300','delay-400','delay-500'].forEach(c=>{if(x.target.classList.contains(c))d=parseInt(c.replace('delay-',''))||0});setTimeout(()=>x.target.classList.add('visible'),d);rO.unobserve(x.target)}})},{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+        document.querySelectorAll('.reveal').forEach(el=>rO.observe(el));
+
+        // Menu filter
+        const fB=document.querySelectorAll('.menu-filter'),mC2=document.querySelectorAll('#menuGrid .menu-card');
+        fB.forEach(b=>{b.onclick=()=>{fB.forEach(x=>{x.classList.remove('bg-brand-500','border-brand-500','text-white');x.classList.add('border-white/10','text-neutral-400')});b.classList.add('bg-brand-500','border-brand-500','text-white');b.classList.remove('border-white/10','text-neutral-400');const f=b.dataset.filter;mC2.forEach(c=>{if(f==='all'||c.dataset.category===f){c.style.display='';c.style.opacity='0';c.style.transform='translateY(20px)';setTimeout(()=>{c.style.transition='all .4s ease';c.style.opacity='1';c.style.transform='translateY(0)'},50)}else{c.style.transition='all .3s ease';c.style.opacity='0';c.style.transform='translateY(10px)';setTimeout(()=>{c.style.display='none'},300)}})}});
+        const af=document.querySelector('.menu-filter.active');if(af){af.classList.add('bg-brand-500','border-brand-500','text-white');af.classList.remove('border-white/10','text-neutral-400')}
+
+        // Method tabs
+        const methodBtns=document.querySelectorAll('.method-btn');
+        const sendBtn=document.getElementById('sendBtn');
+        const sendText=document.getElementById('sendText');
+        const sendIcon=document.getElementById('sendIcon');
+        const methodHint=document.getElementById('methodHint');
+
+        const waSVG='<svg class="w-4 h-4" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>';
+
+        methodBtns.forEach(btn=>{
+            btn.onclick=()=>{
+                methodBtns.forEach(b=>{b.classList.remove('active-wa','active-email','active-sms');b.classList.add('border-white/10','text-neutral-400')});
+                currentMethod=btn.dataset.method;
+                if(currentMethod==='whatsapp'){
+                    btn.classList.add('active-wa');btn.classList.remove('border-white/10','text-neutral-400');
+                    sendBtn.className='btn-glow w-full h-11 bg-wa-500 hover:bg-wa-600 text-white text-sm font-medium rounded-xl transition-colors shadow-lg shadow-wa-500/20 flex items-center justify-center gap-2 font-bengali';
+                    sendIcon.outerHTML=waSVG;sendText.textContent='WhatsApp এ পাঠান';
+                    methodHint.textContent='💬 WhatsApp ওপেন হবে মেসেজ সহ — শুধু সেন্ড করুন';
+                }else if(currentMethod==='email'){
+                    btn.classList.add('active-email');btn.classList.remove('border-white/10','text-neutral-400');
+                    sendBtn.className='btn-glow w-full h-11 bg-brand-500 hover:bg-brand-600 text-white text-sm font-medium rounded-xl transition-colors shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2 font-bengali';
+                    document.getElementById('sendIcon').outerHTML='<i data-lucide="mail" class="w-4 h-4" id="sendIcon"></i>';lucide.createIcons();
+                    sendText.textContent='ইমেইল পাঠান';
+                    methodHint.textContent='📧 আপনার Gmail এ সরাসরি মেসেজ চলে যাবে';
+                }else{
+                    btn.classList.add('active-sms');btn.classList.remove('border-white/10','text-neutral-400');
+                    sendBtn.className='btn-glow w-full h-11 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-xl transition-colors shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 font-bengali';
+                    document.getElementById('sendIcon').outerHTML='<i data-lucide="message-square" class="w-4 h-4" id="sendIcon"></i>';lucide.createIcons();
+                    sendText.textContent='SMS পাঠান';
+                    methodHint.textContent='📱 আপনার ফোনে SMS অ্যাপ ওপেন হবে';
+                }
+            }
+        });
+
+        // SEND button
+        sendBtn.onclick=()=>{
+            const name=document.getElementById('cName').value.trim();
+            const phone=document.getElementById('cPhone').value.trim();
+            const email=document.getElementById('cEmail').value.trim();
+            const msg=document.getElementById('cMessage').value.trim();
+            if(!msg){document.getElementById('cMessage').focus();document.getElementById('cMessage').style.borderColor='rgba(239,68,68,.5)';setTimeout(()=>document.getElementById('cMessage').style.borderColor='',2000);return}
+            if(!name||!phone){if(!name)document.getElementById('cName').focus();else document.getElementById('cPhone').focus();return}
+
+            let text='📥 টেকআউট কিচেন — নতুন মেসেজ\n\n👤 নাম: '+name+'\n📱 ফোন: '+phone;
+            if(email) text+='\n📧 ইমেইল: '+email;
+            text+='\n💬 মেসেজ: '+msg;
+
+            if(currentMethod==='whatsapp'){
+                window.open('https://wa.me/'+PHONE+'?text='+encodeURIComponent(text),'_blank');
+                showToast('WhatsApp ওপেন হয়েছে!','সেন্ড বাটনে ক্লিক করুন।','wa');
+            }else if(currentMethod==='email'){
+                sendEmail(name,phone,email,msg);
+            }else{
+                window.open('sms:'+PHONE+'?body='+encodeURIComponent(text),'_self');
+                showToast('SMS অ্যাপ ওপেন হয়েছে!','সেন্ড করুন।','sms');
+            }
+        };
+
+        // Email via FormSubmit
+        async function sendEmail(name,phone,email,msg){
+            sendBtn.disabled=true;sendText.textContent='পাঠানো হচ্ছে...';
+            try{
+                const fd=new FormData();
+                fd.append('name',name);fd.append('phone',phone);fd.append('email',email||'');fd.append('message',msg);
+                fd.append('_subject','📥 টেকআউট কিচেন — '+name+' এর মেসেজ');
+                fd.append('_captcha','false');fd.append('_template','table');
+                fd.append('_honey','');fd.append('_replyto',email||'');
+                const res=await fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',body:fd});
+                if(res.ok){showToast('ইমেইল পাঠানো হয়েছে!','আপনার Gmail এ চলে যাবে।','email');document.getElementById('cName').value='';document.getElementById('cPhone').value='';document.getElementById('cEmail').value='';document.getElementById('cMessage').value=''}
+                else throw 0;
+            }catch(e){showToast('সমস্যা হয়েছে!','WhatsApp বা SMS দিয়ে চেষ্টা করুন।','error')}
+            finally{sendBtn.disabled=false;sendText.textContent='ইমেইল পাঠান'}
+        }
+
+        // Toast
+        function showToast(title,msg,type){
+            const t=document.getElementById('toast');
+            document.getElementById('toastTitle').textContent=title;
+            document.getElementById('toastMsg').textContent=msg;
+            const icon=t.querySelector('.w-10');
+            if(type==='wa')icon.className='w-10 h-10 rounded-lg bg-wa-500/10 flex items-center justify-center flex-shrink-0';
+            else if(type==='email')icon.className='w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center flex-shrink-0';
+            else if(type==='sms')icon.className='w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0';
+            else icon.className='w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center flex-shrink-0';
+            t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);
+        }
+
+        // Open/Closed
+        function updateStatus(){const n=new Date(),d=n.getDay(),h=n.getHours(),o=d!==5&&h>=10&&h<23;const e=document.getElementById('openStatus'),dot=document.getElementById('statusDot');e.textContent=o?'এখন খোলা আছে':'এখন বন্ধ আছে';e.className='text-xs font-medium font-bengali '+(o?'text-emerald-400':'text-red-400');dot.className='w-2 h-2 rounded-full animate-pulse '+(o?'bg-emerald-400':'bg-red-400')}
+        updateStatus();setInterval(updateStatus,60000);
+
+        // Nav scroll
+        const nav=document.querySelector('nav');
+        window.onscroll=()=>{nav.style.borderBottomColor=scrollY>50?'rgba(255,255,255,.08)':'rgba(255,255,255,.05)';nav.style.background=scrollY>50?'rgba(5,5,5,.92)':'rgba(5,5,5,.8)';const img=document.querySelector('.hero-img');if(img)img.style.transform='scale(1.1) translateY('+scrollY*.3+'px)'};
+    </script>
+</body>
+</html>
